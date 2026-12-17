@@ -22,9 +22,18 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-# Environment variables (never commit)
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Environment variables
 .env
 .env.*
 !.env.example
+
 # MongoDB database files
 db/
+
+# Build files
+dist/
+dist-ssr/
