@@ -12,7 +12,10 @@ import Stripe from "stripe";
 
 import userRoutes from "./routes/userRoutes.js";
 import authRoutes from "./routes/auth.js";
+<<<<<<< HEAD
 import healthRoutes from "./routes/healthRoutes.js";
+=======
+>>>>>>> 7756d75 ( first upload full code)
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

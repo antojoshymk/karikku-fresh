@@ -1,3 +1,4 @@
+
 # Logs
 logs
 *.log
@@ -7,10 +8,22 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build files
+dist/
+dist-ssr/
 *.local
+
+# Environment variables (never commit)
+.env
+.env.*
+!.env.example
+
+# MongoDB database files
+db/
 
 # Editor directories and files
 .vscode/*
@@ -22,18 +35,3 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-# Dependencies
-node_modules/
-**/node_modules/
-
-# Environment variables
-.env
-.env.*
-!.env.example
-
-# MongoDB database files
-db/
-
-# Build files
-dist/
-dist-ssr/
