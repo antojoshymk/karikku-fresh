@@ -48,40 +48,24 @@ if (document.readyState === 'loading') {
 }
 
 // ===========================
-// GROQ FRONTEND CALL
+// GROQ BACKEND CALL
 // ===========================
 async function getHealthAnalysis(query) {
-    const apiKey = "[REDACTED]";
-
-    const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    const response = await fetch("http://localhost:5000/api/health-analysis", {
         method: "POST",
         headers: {
-            "Authorization": `Bearer ${apiKey}`,
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({
-            model: "llama-3.3-70b-versatile",
-            messages: [
-                {
-                    role: "system",
-                    content: "You are a nutrition expert. You explain ingredients clearly in bullet points."
-                },
-                {
-                    role: "user",
-                    content: `In 3-5 bullet points, give a health analysis for this food/ingredient/vegitables: ${query}.
-                    Include:
-                    - Health Benefits
-                    - Risks or Side Effects
-                    - Who should avoid it`
-                }
-            ]
-        })
+        body: JSON.stringify({ query })
     });
 
-    const data = await response.json();
-    console.log("GROQ RAW:", data);   // DEBUG
+    if (!response.ok) {
+        throw new Error("AI analysis request failed");
+    }
 
-    return data?.choices?.[0]?.message?.content || "No analysis available.";
+    const data = await response.json();
+
+    return data.analysis || "No analysis available.";
 }
 
 function formatAIText(raw) {

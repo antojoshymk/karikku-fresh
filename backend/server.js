@@ -12,6 +12,7 @@ import Stripe from "stripe";
 
 import userRoutes from "./routes/userRoutes.js";
 import authRoutes from "./routes/auth.js";
+import healthRoutes from "./routes/healthRoutes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -40,6 +41,7 @@ app.use(express.static(path.join(__dirname, "../"))); // frontend files
 // ROUTES
 app.use("/api/users", userRoutes);
 app.use("/api/auth", authRoutes);
+app.use("/api", healthRoutes);
 
 // CONNECT MONGODB
 mongoose.connect(process.env.MONGO_URI)
