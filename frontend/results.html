@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Karikku Fresh - AI Analysis</title>
+  <link rel="stylesheet" href="style.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --glass-bg: rgba(255, 255, 255, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.4);
+      --primary-gradient: linear-gradient(135deg, #2563eb, #7c3aed);
+      --accent-gradient: linear-gradient(135deg, #10b981, #34d399);
+    }
+
+    [data-theme="dark"] {
+      --glass-bg: rgba(15, 23, 42, 0.7);
+      --glass-border: rgba(255, 255, 255, 0.05);
+    }
+
+    body {
+      background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent),
+        radial-gradient(circle at bottom left, rgba(124, 58, 237, 0.08), transparent);
+      min-height: 100vh;
+      padding: 0;
+    }
+
+    .results-wrap {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 32px 24px;
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: 32px;
+      height: calc(100vh - 80px);
+    }
+
+    .ocr-container,
+    .chat-container {
+      background: var(--glass-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-premium);
+    }
+
+    .panel-header {
+      padding: 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-header h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .ocr-content {
+      padding: 24px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .ocr-box-premium {
+      background: var(--bg);
+      padding: 24px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      line-height: 1.7;
+      font-size: 15px;
+      color: var(--text);
+      min-height: 200px;
+      white-space: pre-wrap;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .actions-bar {
+      padding: 20px 24px;
+      background: var(--bg-light);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .chip-group {
+      padding: 20px 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .chip-premium {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 100px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .chip-premium:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow);
+    }
+
+    /* Chat Specifics */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 16px;
+      border-radius: var(--radius-lg);
+      font-size: 15px;
+      line-height: 1.5;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message.bot {
+      align-self: flex-start;
+      background: var(--bg-light);
+      border-bottom-left-radius: 4px;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .message.user {
+      align-self: flex-end;
+      background: var(--primary-gradient);
+      color: white;
+      border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+    }
+
+    .chat-input-area {
+      padding: 20px;
+      background: var(--bg);
+      border-top: 1px solid var(--border);
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 12px;
+      background: var(--bg-light);
+      padding: 8px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      transition: var(--transition);
+    }
+
+    .input-wrapper:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .premium-input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 12px 16px;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .send-btn-premium {
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .send-btn-premium:hover {
+      transform: scale(1.05) rotate(5deg);
+    }
+
+    .btn-sm-premium {
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-sm-premium:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--bg-light);
+    }
+
+    .btn-sm-premium.primary {
+      background: var(--primary-gradient);
+      color: white;
+      border: none;
+    }
+
+    @media (max-width: 1100px) {
+      .results-wrap {
+        grid-template-columns: 1fr;
+        height: auto;
+      }
+
+      .chat-container {
+        height: 600px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="header">
+    <div class="container header-content">
+      <a href="index.html" class="logo">
+        <h1>Karikku<br>Fresh</h1>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="scan.html">Scan</a>
+        <a href="results.html" class="active">Results</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="results-wrap">
+    <!-- Left Panel: OCR -->
+    <section class="ocr-container">
+      <div class="panel-header">
+        <h2>Extracted Ingredients</h2>
+        <div id="copyMsg" style="display:none; color: var(--secondary); font-size: 13px; font-weight: 700;">Copied! ✓
+        </div>
+      </div>
+
+      <div class="ocr-content">
+        <div id="ocrBox" class="ocr-box-premium">Analyzing your package...</div>
+      </div>
+
+      <div class="actions-bar">
+        <button id="copyBtn" class="btn-sm-premium">
+          <span>📋</span> Copy Text
+        </button>
+        <button id="pasteToChatBtn" class="btn-sm-premium">
+          <span>💬</span> Send to Chat
+        </button>
+        <button id="downloadBtn" class="btn-sm-premium">
+          <span>📥</span> Download .txt
+        </button>
+      </div>
+
+      <div class="chip-group">
+        <div style="font-size: 14px; font-weight: 700; color: var(--text-light);">Common Additives</div>
+        <div class="chip-list" id="commonList">
+          <!-- Chips populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Chat -->
+    <aside class="chat-container">
+      <div class="panel-header">
+        <h2>Health Assistant</h2>
+      </div>
+
+      <div class="chat-messages" id="messages">
+        <!-- Messages populated by JS -->
+      </div>
+
+      <div class="chat-input-area">
+        <div style="margin-bottom: 12px; font-size: 12px; color: var(--text-lighter); font-weight: 500;">
+          Tip: Ask about specific ingredients or health risks.
+        </div>
+        <div class="input-wrapper">
+          <input id="chatInput" class="premium-input" placeholder="Ask about an ingredient..." />
+          <button id="sendBtn" class="send-btn-premium">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="results.js"></script>
+</body>
+
+</html>
